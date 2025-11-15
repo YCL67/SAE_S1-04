@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <title>Indicateurs de la Mission 3</title>
+</head>
+<body>
+<nav class="navbar">
+    <img src="assets/img/logo.png" alt="Logo Access" width="50" height="50" class="nav-logo">
+    <ul class="txt">
+        <li><a href="#r1">Requête 1</a></li>
+        <li><a href="#r2">Requête 2</a></li>
+        <li><a href="#r3">Requête 3</a></li>
+        <li><a href="#r4">Requête 4</a></li>
+    </ul>
+</nav>
+<div class="content">
+<div class="cards-container">
+    <div class="card" id="r1">
+        <h1>REQUÊTE DE CURTIS MAHOP-TONGO</h1>
+        <h2>Énoncé de la requête :</h2>
+        <hr class="separator">
+        <p> <em>"On veut afficher les 5 produits les plus vendus dans la catégorie Desserts et Boissons"</em></p>
+        <h3>=> L’objectif de cette requête sera donc d'afficher les 5 produits les plus vendus dans la catégorie Boissons
+        ou Desserts à l'aide d'un COUNT et d'un ORDER BY.</h3>
+        <hr class="separator">
+        <h2>Interêt de la requête :</h2>
+        <hr class="separator">
+        <p>Avec cette requête, on peut voir les quantités vendues des produits de catégorie Desserts & Boissons,
+            il y’a aussi leur chiffre d'affaires produit, donc on peut savoir quel est le top 5 des produits ayant
+            fait le plus de chiffres d’affaires. Ces données permettent à l’entreprise de savoir quel est le meilleur
+            produit, comment diminuer/augmenter les prix et donc faire + de chiffre d’affaires, avoir une meilleure
+            place dans le marché. </p>
+        <hr class="separator">
+        <h2>Résultat de la requête :</h2>
+        <hr class="separator">
+        <img src="assets/img/requeteCurtis1.png" alt="Résultat de la requête de Curtis (partie 1)">
+        <hr class="separator">
+        <img src="assets/img/requeteCurtis2.png" alt="Résultat de la requête de Curtis (partie 2)">
+        <hr class="separator">
+        <h2>Texte de la requête en SQL :</h2>
+        <hr class="separator">
+        <pre><code>
+SELECT Produit.NomProd,                                                     // Sélectionne le nom du produit
+       Categorie.NomCateg,                                                  // Sélectionne le nom de la catégorie
+       SUM(DetailCommande.Quantité) AS QuantiteVendue,                      // Calcule la quantité totale vendue
+       SUM(DetailCommande.Quantité * Produit.CoutAchat) AS ChiffreAffaire   // Calcule le CA généré
+FROM Categorie
+INNER JOIN (
+      Produit
+      INNER JOIN (
+            DetailCommande
+            INNER JOIN Commande
+            ON DetailCommande.[N° commande] = Commande.[N° commande]        // Jointure commande ↔ détail
+      )
+      ON Produit.RefProd = DetailCommande.[Réf produit]                     // Jointure produit ↔ détail
+)
+ON Categorie.CodeCateg = Produit.CodeCateg                                  // Jointure catégorie ↔ produit
+WHERE Categorie.NomCateg = "Desserts"
+   OR Categorie.NomCateg = "Boissons"                                       // Filtre : uniquement desserts & boissons
+GROUP BY Produit.NomProd, Categorie.NomCateg                                // Regroupe par produit et catégorie
+ORDER BY SUM(DetailCommande.Quantité * Produit.CoutAchat) DESC;             // Trie par CA décroissant
+                </code></pre>
+        <pre><code>
+SELECT TOP 5
+       Produit.NomProd,                                                     // Sélectionne le nom du produit
+       Categorie.NomCateg,                                                  // Sélectionne le nom de la catégorie
+       SUM(DetailCommande.Quantité) AS QuantiteVendue,                      // Quantité totale vendue du produit
+       SUM(DetailCommande.Quantité * Produit.CoutAchat) AS ChiffreAffaire   // CA total généré
+FROM Categorie
+INNER JOIN (
+      Produit
+      INNER JOIN (
+            DetailCommande
+            INNER JOIN Commande
+            ON DetailCommande.[N° commande] = Commande.[N° commande]        // Jointure commande ↔ détail
+      )
+      ON Produit.RefProd = DetailCommande.[Réf produit]                     // Jointure produit ↔ détail
+)
+ON Categorie.CodeCateg = Produit.CodeCateg                                  // Jointure catégorie ↔ produit
+WHERE Categorie.NomCateg = "Desserts"
+   OR Categorie.NomCateg = "Boissons"                                       // Filtre : uniquement desserts & boissons
+GROUP BY Produit.NomProd, Categorie.NomCateg                                // Regroupe par produit et catégorie
+ORDER BY SUM(DetailCommande.Quantité * Produit.CoutAchat) DESC;             // Trie par CA décroissant
+                            </code></pre>
+    </div>
+    <div class="card" id="r2">
+        <h1>REQUÊTE DE ALLAN AKNINE</h1>
+        <h2>Énoncé de la requête :</h2>
+        <hr class="separator">
+        <p> <em>"On cherche a observer l'évolution des commandes de KDou au fil des années et des mois."</em></p>
+        <h3>=> Ici l'objectif va donc être d'afficher pour chaque année et donc pour chaque moi le nombre de commandes
+        qu'à reçu KDou.</h3>
+        <hr class="separator">
+        <h2>Interêt de la requête :</h2>
+        <hr class="separator">
+        <p>En voyant son évolution d'un oeil plus précis grâce à cette requête, KDou bénéficie donc d'un tableau de
+        bord pour conduire l'entreprise. Cela lui permet de savoir où elle va, anticipern réagir et améliorer ses
+        résultats.</p>
+        <hr class="separator">
+        <h2>Résultat de la requête :</h2>
+        <hr class="separator">
+        <img src="assets/img/requeteAllan.png" alt="Résultat de la requête de Allan">
+        <hr class="separator">
+        <h2>Texte de la requête en SQL :</h2>
+        <hr class="separator">
+        <pre><code>
+SELECT Year(DateCde) AS Annee,                                              // Extrait l'année de la date de commande
+       Month(DateCde) AS Mois,                                              // Extrait le mois de la date de commande
+       COUNT([N° commande]) AS NbCommandes                                  // Compte le nombre de commandes du mois
+FROM Commande
+GROUP BY Year(DateCde), Month(DateCde)                                      // Regroupe par année et mois
+ORDER BY 1, 2;                                                              // Trie d'abord par année, puis par mois
+                            </code></pre>
+    </div>
+    <div class="card" id="r3">
+        <h1>REQUÊTE DE FADI SOLTANI</h1>
+        <h2>Énoncé de la requête :</h2>
+        <hr class="separator">
+        <p> <em>"On cherche à connaître les produits qui n'on jamais été vendus"</em></p>
+        <h3>=> On va donc vérifier pour chaque produit si il a au moins produit en vente, dans une sous-requête, puis
+        on va prendre tous les produits qui ne figurent pas dans cette sous-requête.</h3>
+        <hr class="separator">
+        <h2>Interêt de la requête :</h2>
+        <hr class="separator">
+        <p>En prenant conscience des produits que KDou ne vend pas, l'entreprise peut arrêter les dépenses inutiles
+        et mettre un terme à l'achat et a la commercialisation de ces produits.</p>
+        <hr class="separator">
+        <h2>Résultat de la requête :</h2>
+        <hr class="separator">
+        <img src="assets/img/requeteFadi.png" alt="Résultat de la requête de Fadi">
+        <hr class="separator">
+        <h2>Texte de la requête en SQL :</h2>
+        <hr class="separator">
+        <pre><code>
+SELECT Produit.RefProd,                                                     // Sélectionne la référence du produit
+       Produit.NomProd                                                      // Sélectionne le nom du produit
+FROM Produit
+LEFT JOIN DetailCommande
+       ON Produit.RefProd = DetailCommande.[Réf produit]                    // Jointure pour voir s'il existe des commandes
+WHERE DetailCommande.[N° commande] IS NULL;                                 // Garde uniquement les produits jamais commandés
+
+                            </code></pre>
+    </div>
+    <div class="card" id="r4">
+        <h1>REQUÊTE DE YANIS CLAVARON</h1>
+        <h2>Énoncé de la requête :</h2>
+        <hr class="separator">
+        <p> <em>"On cherche a savoir quels sont les 5 produits les plus vendus par KDou"</em></p>
+        <h3>=> Ici l'objectif est donc d'afficher les 5 produits les plus vendus en calculant pour chaque produit
+        le nombre d'exemplaires vendus, puis de les trier par ordre décroissant afin de
+            déterminer les 5 plus vendus.</h3>
+        <hr class="separator">
+        <h2>Interêt de la requête :</h2>
+        <hr class="separator">
+        <p>En évaluant les cinq produits les plus vendus, KDou peut donc ajuster ses actions. Le fait de savoir
+        quels produits se cendent le plus permet à l'entreprise de gagner plus, produire mieux, acheter mieux et
+        vendre mieux.</p>
+        <hr class="separator">
+        <h2>Résultat de la requête :</h2>
+        <hr class="separator">
+        <img src="assets/img/requeteYanis.png" alt="Résultat de la requête de Yanis">
+        <hr class="separator">
+        <h2>Texte de la requête en SQL :</h2>
+        <hr class="separator">
+        <pre><code>
+SELECT TOP 5 Produit.NomProd,                                               // Sélectionne les 5 produit du haut et leur nom
+       SUM(DetailCommande.[Quantité]) AS TotalVendu                         // Calcule la quantité totale vendue
+FROM Produit
+INNER JOIN DetailCommande
+        ON Produit.RefProd = DetailCommande.[Réf produit]                   // Jointure sur le code produit
+GROUP BY Produit.NomProd                                                    // Regroupe les ventes par produit
+ORDER BY SUM(DetailCommande.[Quantité]) DESC;                               // Trie par quantité vendue décroissante
+                            </code></pre>
+    </div>
+</div>
+</div>
+</body>
+</html>

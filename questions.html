@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <title>Questions de la Mission 4</title>
+</head>
+<body>
+<nav class="navbar">
+    <img src="assets/img/logo.png" alt="Logo Access" width="50" height="50" class="nav-logo">
+    <ul class="txt">
+        <li><a href="#Q1">Question 1</a></li>
+        <li><a href="#Q2">Question 2</a></li>
+        <li><a href="#Q3">Question 3</a></li>
+        <li><a href="#Q4">Question 4</a></li>
+    </ul>
+</nav>
+<div class="content">
+<div class="cards-container">
+    <div class="card" id="Q1">
+        <h1>QUESTION 1</h1>
+        <h2>Énoncé de la question :</h2>
+        <hr class="separator">
+        <p> <em>"On veut le chiffre d’affaire généré (montant total des ventes de KDou) par
+            les catégories desserts ou boissons par année."</em></p>
+        <h3>=> L’objectif de la requête est de calculer le chiffre d’affaires par années, des produits de
+            catégories « Desserts » & « Boissons », pour savoir en quelle année ils ont
+            le plus vendu ces produits, et de savoir si ils doivent arrêter de vendre ce produit ou
+            diminuer/augmenter les prix afin d’améliorer la rentabilité. </h3>
+        <hr class="separator">
+        <h2>Interêt de la requête :</h2>
+        <hr class="separator">
+        <p>La requête est intéressante, car, comme décrit dans l’énoncé, KDou cherche à réfléchir quant
+            à la qualité et le type de produits alimentaires qu’elle vend, en pensant à la santé des clients
+            donc en vendant des produits qui ne mettent pas la santé des clients en péril. L’objectif de cette
+            étude est de garder une bonne image vis-à vis des concurrents, car le fait de vendre des produits
+            néfastes pour la santé pourrait devenir un argument qui nuirait à l’image de KDou donc indirectement
+            à son chiffre d’affaires. De plus, vendre de mauvais produits pour les clients serait un bon argument
+            pour que les entreprises concurrentes se mettent à reconsidérer leurs produits, et qu’elles vendent
+            des produits plus saints donc attirent toute la clientèle. </p>
+        <hr class="separator">
+        <h2>Résultat de la requête :</h2>
+        <hr class="separator">
+        <img src="assets/img/requete1-1.png" alt="Résultat de la requête 1 (partie 1)">
+        <hr class="separator">
+        <img src="assets/img/requete1-2.png" alt="Résultat de la requête 1 (partie 2)" height="425" width="1040">
+        <hr class="separator">
+        <h2>Texte de la requête en SQL :</h2>
+        <hr class="separator">
+        <pre><code>
+    SELECT Categorie.CodeCateg,                                                         //-Dans le SELECT, on met toutes les informations que l’on voudra afficher.-
+    Categorie.NomCateg,
+    Produit.RefProd,
+    Produit.NomProd,
+    DetailCommande.Quantité,
+    Produit.CoutAchat,
+    Commande.[N° commande],
+    Commande.DateCde,
+    Commande.dateEnv
+                                                                                        //-Le FROM relie toutes les tables nécessaires :
+    FROM Clientele                                                                         DetailCommande : contient quantité + références des produits et commandes
+    INNER JOIN                                                                             Produit : contient les infos des produits (dont le coût)
+    (Categorie INNER JOIN                                                                  Commande : contient la date de commande
+    (Commande INNER JOIN                                                                   Categorie : pour filtrer sur Desserts / Boissons
+    (Produit INNER JOIN DetailCommande                                                     Clientele : relie le client à chaque commande (pas indispensable ici mais présent pour avoir plus de précisions sur le produit)-
+    ON Produit.RefProd = DetailCommande.[Réf produit])
+    ON Commande.[N° commande] = DetailCommande.[N° commande])
+    ON Categorie.CodeCateg = Produit.CodeCateg)
+    ON Clientele.CodeCli = Commande.CodeCli
+
+    WHERE Categorie.NomCateg Like "Desserts" Or Categorie.NomCateg="Boissons"           //-On ne garde que les commandes concernant les produits de catégories Desserts & Boissons-
+
+    ORDER BY Commande.DateCde;                                                          //-Ici on ordonne que les années soient dans l'ordre croissant (2020, 2021, 2022).
+
+
+                </code></pre>
+        <pre><code>
+    SELECT
+    Year(Commande.DateCde) AS Annee,
+    SUM(DetailCommande.Quantité * Produit.CoutAchat) AS TotalChiffreAffaire        //-Dans la ligne « SUM(DetailCommande.Quantité * Produit.CoutAchat) AS TotalChiffreAffaire »
+
+                                                                                        Pour chaque ligne de commande :
+                                                                                        Quantité = le nombre d’articles commandés
+                                                                                        CoutAchat = le coût d'achat unitaire du produit
+                                                                                        Leur multiplication donne le chiffre d'affaires par ligne, car la formule du chiffre d’affaires est CA= Quantité * Prix du produit
+                                                                                        SUM(...) additionne toutes ces lignes pour chaque année.
+                                                                                        On obtient le chiffre d’affaires total par année.-
+
+    FROM Clientele                                                                 //-Le FROM relie toutes les tables nécessaires :
+    INNER JOIN (Categorie                                                               DetailCommande : contient quantité + références des produits et commandes
+    INNER JOIN (Produit                                                                 Produit : contient les infos des produits (dont le coût)
+    INNER JOIN DetailCommande                                                           Commande : contient la date de commande
+    ON Produit.RefProd = DetailCommande.[Réf produit])                                  Categorie : pour filtrer sur Desserts / Boissons
+    ON Commande.[N° commande] = DetailCommande.[N° commande])                           Clientele : relie le client à chaque commande (pas indispensable ici mais présent pour avoir plus de précisions sur le produit)-
+    ON Categorie.CodeCateg = Produit.CodeCateg)
+    ON Clientele.CodeCli = Commande.CodeCli
+    INNER JOIN (Commande)
+
+
+    WHERE Categorie.NomCateg Like "Desserts"
+       OR Categorie.NomCateg = "Boissons"                                               //-Dans le WHERE, on ne garde que les commandes concernant les produits de catégories Desserts & Boissons-
+
+    GROUP BY Year(Commande.DateCde)                                                     //-Le GROUP BY est obligatoire lorsqu’on se sert de SUM(). Ici, on groupe par année, donc on aura en résultat, une ligne par année.-
+    ORDER BY Year(Commande.DateCde);                                                    //-ORDER BY ordonne que les années soient dans l'ordre croissant (2020, 2021, 2022).-
+                            </code></pre>
+        <hr class="separator">
+        <p>Par Curtis MAHOP-TONGO</p>
+    </div>
+    <div class="card" id="Q2">
+        <h1>QUESTION 2</h1>
+        <h2>Énoncé de la question :</h2>
+        <hr class="separator">
+        <p> <em>"Déterminer combien de produits de la catégorie “Viandes” présents dans le catalogue KDou
+            n’ont jamais été commandés dans aucune commande client. "</em></p>
+        <h3>=> Ici l'objectif est donc d'identifier les références de viandes qui ne génèrent actuellement
+            aucune vente, afin d’aider KDou à décider si ces produits doivent être remplacés ou retirés. </h3>
+        <hr class="separator">
+        <h2>Interêt de la requête :</h2>
+        <hr class="separator">
+        <p>Cet indicateur est intéressant car il met en lumière les produits carnés qui ne se vendent pas du tout.
+            Cela représente un coût : stockage, gestion etc..pour zéro chiffre d’affaires. En repérant ces
+            problèmes : de prix, de qualité, de communication, ou simplement manque d’intérêt client. Cela
+            permet ensuite d’optimiser le catalogue. </p>
+        <hr class="separator">
+        <h2>Résultat de la requête :</h2>
+        <hr class="separator">
+        <img src="assets/img/requete2.png" alt="Résultat de la requête 2" height="220" width="1295" >
+        <hr class="separator">
+        <h2>Texte de la requête en SQL :</h2>
+        <hr class="separator">
+        <pre><code>
+    SELECT COUNT(*) AS NbProduitsCarnesNonCommandes                                     // Compte le nombre total de lignes retournées (ici : produits carnés jamais commandés)
+    FROM (Produit AS p                                                                  // Début de la clause FROM : on travaille à partir de la table Produit (alias p)
+          INNER JOIN Categorie AS c                                                     // INNER JOIN avec la table Categorie (alias c) pour ne garder que les produits dont on connaît la catégorie
+              ON p.CodeCateg = c.CodeCateg)
+    LEFT JOIN DetailCommande AS d                                                       // LEFT JOIN avec DetailCommande (alias d) : on rattache les éventuelles lignes de commande aux produits
+           ON p.RefProd = d.[Réf produit]
+    WHERE c.NomCateg = "Viandes"                                                        // Filtre : ne conserver que les produits appartenant à la catégorie dont le nom est "Viandes"
+      AND d.[Réf produit] IS NULL;                                                      // Et ne conserver que les produits pour lesquels aucune ligne de commande n'a été trouvée (donc jamais commandés)
+                            </code></pre>
+        <hr class="separator">
+        <p>Par Allan AKNINE</p>
+    </div>
+    <div class="card" id="Q3">
+        <h1>QUESTION 3</h1>
+        <h2>Énoncé de la question :</h2>
+        <hr class="separator">
+        <p> <em>"KDou étudie les provenances de ses produits :
+            Quel CA total a été généré à ce jour avec ces fournisseurs hors UE ?"</em></p>
+        <h3>=> Il faut donc déterminer le chiffre d'affaires total réalisé par Kdou avec ces
+            fournisseurs ne viennent pas de l'union européenne.  </h3>
+        <hr class="separator">
+        <h2>Interêt de la requête :</h2>
+        <hr class="separator">
+        <p>Cette requête est essentielle pour KDou afin de connaître la part du chiffre d'affaires liée à
+            ces fournisseurs hors UE. Le but est de mesurer la dépendance de l’entreprise à ses fournisseurs
+            hors UE pour une meilleure maîtrise des risques via les coûts ou encore
+            l’empreinte environnementale. </p>
+        <hr class="separator">
+        <h2>Résultat de la requête :</h2>
+        <hr class="separator">
+        <img src="assets/img/requete3.png" alt="Résultat de la requête 3" height="210" width="475">
+        <hr class="separator">
+        <h2>Texte de la requête en SQL :</h2>
+        <hr class="separator">
+        <pre><code>
+    SELECT                                                                              // Calcule le total du chiffre d’affaires (hors UE) en arrondissant le résultat à 2 décimales
+    Round(Sum(dc.Quantité * p.CoutAchat * (1 - dc.[Remise (%)]) ), 2) AS CA_Hors_UEx
+    FROM ((DetailCommande AS dc                                                         // Première jointure : on relie les détails de commande (dc) aux produits (p)
+    INNER JOIN Produit AS p ON dc.[Réf produit]=p.RefProd)
+    INNER JOIN Fournisseur AS f ON p.NoFour=f.NoFour)                                   // Deuxième jointure : on relie les produits (p) aux fournisseurs (f)
+    INNER JOIN Pays AS pa ON f.NoPays=pa.NoPays                                         // Troisième jointure : on relie les fournisseurs (f) au pays (pa)
+    WHERE pa.UE <> 'Membre';                                                            // Filtre : ne garder que les fournisseurs dont le pays n’est pas membre de l’Union Européenne
+                            </code></pre>
+        <hr class="separator">
+        <p>Par Fadi SOLTANI</p>
+    </div>
+    <div class="card" id="Q4">
+        <h1>QUESTION 4</h1>
+        <h2>Énoncé de la question :</h2>
+        <hr class="separator">
+        <p> <em>"KDou étudie le partenariat client :
+            Y a t-il des clients pilotes d’un réseau partenaire ayant autant de
+            commandes que les clients partenaires ?"</em></p>
+        <h3>=> Ici l'objectif est donc d'afficher chaque client pilote et son client partenaire
+            si ils ont le même nombre de commandes, on peut le faire en effectuant un compte.</h3>
+        <hr class="separator">
+        <h2>Interêt de la requête :</h2>
+        <hr class="separator">
+        <p>En évaluant si les clients pilotes d'un réseau partenaire ayant autant de
+            commandes que ses clients partenaires, KDou peut mesurer l'efficacité de son
+            programme de clients pilotes. De ce fait l'entreprise peut facilement optimiser
+            ses opérations de livraisons en les groupant. Elle peut donc juger si ce type de
+            colaboration doit être renforcé, modifié ou abandonné. </p>
+        <hr class="separator">
+        <h2>Résultat de la requête :</h2>
+        <hr class="separator">
+        <img src="assets/img/requete4.png" alt="Résultat de la requête 4">
+        <hr class="separator">
+        <h2>Texte de la requête en SQL :</h2>
+        <hr class="separator">
+        <pre><code>
+    SELECT c1.CodeCliPart AS CodeClientPilote                                           // Sélectionne le code du client pilote
+         , c2.Societe AS NomClientPilote                                                // Sélectionne le nom du client pilote
+         , Count(com1.[N° commande]) AS NbCommandesClientPilote                         // Nombre de commandes du client pilote
+         , c1.CodeCli AS CodeClientPartenaire                                           // Sélectionne le code du client partenaire
+         , c1.Societe AS NomClientPartenaire                                            // Sélectionne le nom du client partenaire
+         , Count(com2.[N° commande]) AS NbCommandesClientPartenaire                     // Nombre de commandes du client partenaire
+
+    FROM  (Clientele AS c1                                                              // Table principale : client partenaire
+           LEFT JOIN Clientele AS c2                                                    // Jointure pour récupérer le client pilote
+                  ON c1.CodeCliPart = c2.CodeCli)                                       // Condition : c1 pointe vers c2 via CodeCliPart
+
+    LEFT JOIN Commande AS com1                                                          // Jointure pour les commandes du client pilote
+           ON c2.CodeCli = com1.CodeCli                                                 // Condition : commandes du client pilote
+
+    LEFT JOIN Commande AS com2                                                          // Jointure pour les commandes du client partenaire
+           ON c1.CodeCli = com2.CodeCli                                                 // Condition : commandes du client partenaire
+
+    WHERE c1.CodeCliPart IS NOT NULL                                                    // Garde seulement les partenaires ayant un pilote
+
+    GROUP BY c1.CodeCliPart                                                             // Groupement par code pilote
+           , c2.Societe                                                                 // Groupement par nom pilote
+           , c1.CodeCli                                                                 // Groupement par code partenaire
+           , c1.Societe                                                                 // Groupement par nom partenaire
+
+    HAVING Count(com1.[N° commande]) = Count(com2.[N° commande]);                       // Pilote et partenaire ont autant de commandes
+                            </code></pre>
+        <hr class="separator">
+        <p>Par Yanis CLAVARON</p>
+    </div>
+</div>
+</div>
+</body>
+</html>
